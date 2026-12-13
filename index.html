@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>カンジテストメーカー｜漢字と読みと例文を貼りつけるだけで、縦書きの読み・書きテストと解答を印刷</title>
+<meta name="description" content="「漢字　よみ　例文」を1行ずつ貼りつけると、例文の中の語に傍線を引いた漢字テストを、学校でよく見る縦書き（A4横）または横書きでつくります。書き取りはカタカナ／ひらがなに傍線＋答えのマス（字数ぶん）、読みは漢字に傍線＋答えの欄。読み：書きの割合、問題数、ランダム、A・B版、点数欄、赤字の解答ページつき。まちがえた語に印をつけると「ニガテだけで再テスト」、画面でめくって練習もできます。">
+<meta name="theme-color" content="#b91c1c">
+<meta property="og:title" content="カンジテストメーカー｜漢字と読みと例文を貼りつけるだけで、縦書きの読み・書きテストと解答を印刷">
+<meta property="og:type" content="website">
+<meta property="og:description" content="「漢字　よみ　例文」を1行ずつ貼りつけると、例文の中の語に傍線を引いた漢字テストを、学校でよく見る縦書き（A4横）または横書きでつくります。書き取りはカタカナ／ひらがなに傍線＋答えのマス（字数ぶん）、読みは漢字に傍線＋答えの欄。読み：書きの割合、問題数、ランダム、A・B版、点数欄、赤字の解答ページつき。まちがえた語に印をつけると「ニガテだけで再テスト」、画面でめくって練習もできます。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="カンジテストメーカー">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#b91c1c}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+.kg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.kg2>*{min-width:0}
+@media(max-width:900px){.kg2{grid-template-columns:1fr}}
+.wl td{font-size:14px;vertical-align:middle}
+.wl .w{font-size:18px;font-weight:800}
+.tg{border-right:1.6px solid currentColor;padding-right:1px}
+.tgh{border-bottom:1.6px solid currentColor}
+.kpage{display:flex;flex-direction:column;background:#fff;color:#000}
+.kcols{display:flex;flex-direction:row-reverse;gap:0;flex:1}
+.kc{flex:1 1 0;display:flex;flex-direction:column;align-items:center;border-left:1px solid #999;padding:4px 2px}
+.kc:first-child{border-right:1px solid #999}
+.kn{font-weight:bold;margin-bottom:4px}
+.ks{writing-mode:vertical-rl;flex:1;line-height:1.5;letter-spacing:.06em}
+.ka{display:flex;flex-direction:column;align-items:center;margin-top:4px}
+.ka .cell{border:1px solid #000;display:flex;align-items:center;justify-content:center;margin-top:-1px}
+.ka .rd{border:1px solid #000;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center}
+.tcy{text-combine-upright:all}
+.pvw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#e2e8f0;padding:10px}
+.pvw .sheet{transform-origin:top left;box-shadow:0 2px 10px #0002}
+.fc{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:18px;cursor:pointer;padding:20px;text-align:center}
+.fc .p{font-size:22px;line-height:1.8}.fc .big{font-size:54px;font-weight:900;color:var(--a)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">漢</div><div>カンジテストメーカー<small>漢字テストづくり</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const bi=[...b.parentElement.children].indexOf(b);const v=buttons[bi]&&buttons[bi][2]!==undefined?buttons[bi][2]:b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ===== このアプリ ===== */
+const KEY='kanji-test.v1';
+const SAMPLE=`努力	どりょく	目標に向かって努力する。
+貴重	きちょう	貴重な体験をする。
+批評	ひひょう	映画を批評する。
+貿易	ぼうえき	外国と貿易を行う。
+複雑	ふくざつ	複雑な仕組みを調べる。
+導く	みちびく	チームを勝利に導く。
+営む	いとなむ	祖父は店を営む。
+効率	こうりつ	効率よく作業を進める。
+就職	しゅうしょく	兄が地元の会社に就職する。
+預ける	あずける	荷物を駅に預ける。
+縮小	しゅくしょう	地図を縮小してコピーする。
+専門	せんもん	専門家に意見を聞く。
+省く	はぶく	むだな手間を省く。
+提案	ていあん	新しい方法を提案する。
+登録	とうろく	名前を名簿に登録する。
+険しい	けわしい	険しい山道を登る。
+臨時	りんじ	臨時のバスが出る。
+謝る	あやまる	まちがいを素直に謝る。
+勤務	きんむ	父は病院に勤務している。
+資源	しげん	限りある資源を大切にする。`;
+function defaults(){return {v:1,tab:'list',sets:[],cur:'',n:10,mix:'both',ratio:50,kana:'kata',order:'rand',vert:true,fs:16,perPage:10,key:true,ab:false,title:'漢字テスト',sub:'',score:true,fcI:0,fcShow:false,fcMode:'kaki',onlyMiss:false,test:null}}
+let S=defaults();
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const cur=()=>S.sets.find(s=>s.id===S.cur);
+const isKana=s=>/^[぀-ゟ゠-ヿー・]+$/.test(s);
+const toKata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+const toHira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+function parseLines(t){const out=[],bad=[];String(t).split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;let w,r,ex='';let b=l.match(/[［\[【]([^（(\]］】]+)[（(]([^)）]+)[)）][\]］】]/);let m=l.match(/^([^\s,，、\t（(]+)[（(]([^)）]+)[)）]([\s,，、\t]*)(.*)$/);if(b){w=b[1];r=b[2];ex=l.replace(b[0],b[1])}else if(m){w=m[1];r=m[2];ex=m[4]?(m[3]?m[4]:w+m[4]):''}else{const c=l.split(/\t|,|，|\s+/).filter(Boolean);if(c.length<2){bad.push(l);return}[w,r]=c;ex=c.slice(2).join(' ');if(isKana(w)&&!isKana(r))[w,r]=[r,w]}
+ r=toHira(r.trim());w=w.trim();if(!isKana(r)){bad.push(l);return}out.push({id:uid(),w,r,ex:ex.trim(),miss:0})});return {out,bad}}
+// 送りがなをのぞいた「漢字の部分」の読み（書き取りのマス数は w の字数）
+function item(it,kind){// kind: 'kaki' | 'yomi'
+ const ex=it.ex&&it.ex.includes(it.w)?it.ex:'';const kana=S.kana==='kata'?toKata(it.r):it.r;
+ const tgt=kind==='kaki'?kana:it.w;const ans=kind==='kaki'?it.w:it.r;
+ if(!ex)return {kind,pre:'',tgt,post:'',ans,id:it.id};const i=ex.indexOf(it.w);return {kind,pre:ex.slice(0,i),tgt,post:ex.slice(i+it.w.length),ans,id:it.id}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeTest(){const st=cur();if(!st||!st.items.length)return toast('先に「リスト」で漢字を入れてください');let L=S.onlyMiss?st.items.filter(i=>i.miss>0):st.items;if(!L.length)return toast('ニガテの印がついた語がありません');
+ L=S.order==='rand'?shuffle(L):L.slice();L=L.slice(0,S.n);const nk=S.mix==='kaki'?L.length:S.mix==='yomi'?0:Math.round(L.length*S.ratio/100);const kinds=shuffle(L.map((_,i)=>i<nk?'kaki':'yomi'));
+ S.test={items:L.map((it,i)=>item(it,kinds[i]))};if(S.mix==='both'){/* 読み→書きの順にまとめる */S.test.items.sort((a,b)=>(a.kind==='yomi'?0:1)-(b.kind==='yomi'?0:1))}save();render()}
+const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+const numV=i=>i<20?CIRC[i]:`<span class="tcy">${i+1}</span>`;
+function colV(q,i,withA,fs){const cell=Math.round(fs*1.9);const ans=withA?`<span style="color:#c00">`:'';
+ const box=q.kind==='kaki'?`<div class="ka">${[...q.ans].map(c=>`<div class="cell" style="width:${cell}px;height:${cell}px;font-size:${fs*1.25}px">${withA?`<span style="color:#c00;font-weight:bold">${esc(c)}</span>`:''}</div>`).join('')}</div>`:`<div class="ka"><div class="rd" style="width:${cell}px;height:${Math.max(3,q.ans.length)*fs*1.1+10}px;font-size:${fs}px">${withA?`<span style="color:#c00;font-weight:bold">${esc(q.ans)}</span>`:''}</div></div>`;
+ return `<div class="kc" style="width:${Math.round(fs*3.2)}px"><div class="kn" style="font-size:${fs}px">${numV(i)}</div><div class="ks" style="font-size:${fs}px">${esc(q.pre)}<span class="tg">${esc(q.tgt)}</span>${esc(q.post)}</div>${box}</div>`}
+function rowH(q,i,withA,fs){const cell=Math.round(fs*1.9);const box=q.kind==='kaki'?`<span style="display:inline-flex">${[...q.ans].map(c=>`<span style="width:${cell}px;height:${cell}px;border:1px solid #000;margin-left:-1px;display:inline-flex;align-items:center;justify-content:center;font-size:${fs*1.2}px;color:#c00;font-weight:bold">${withA?esc(c):''}</span>`).join('')}</span>`:`<span style="display:inline-block;min-width:${Math.max(4,q.ans.length)*fs+12}px;height:${cell}px;border:1px solid #000;line-height:${cell}px;padding:0 6px;color:#c00;font-weight:bold">${withA?esc(q.ans):''}</span>`;
+ return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dotted #aaa;font-size:${fs}px;break-inside:avoid"><b style="width:2em">(${i+1})</b><div style="flex:1">${esc(q.pre)}<span class="tgh">${esc(q.tgt)}</span>${esc(q.post)}</div>${box}</div>`}
+function head(withA,ver,n,fs){return `<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:6px;font-size:${fs}px"><div><b style="font-size:${fs+6}px">${esc(S.title)}${ver?`（${ver}）`:''}</b>${withA?'<b style="color:#c00">　解答</b>':''}<span style="margin-left:10px">${esc(S.sub)}</span></div><div>（　）年（　）組（　）番　名前＿＿＿＿＿＿＿＿${S.score&&!withA?`　<span style="border:1px solid #000;padding:2px 10px">　　　／${n}</span>`:''}</div></div>`}
+function pages(items,withA,ver){const fs=S.fs;let h='';
+ const ins=`<div style="font-size:${fs-2}px;margin-bottom:4px">${items.some(q=>q.kind==='yomi')?'――線の漢字の読みをひらがなで書きなさい。':''}${items.some(q=>q.kind==='kaki')?`　――線の${S.kana==='kata'?'カタカナ':'ひらがな'}を漢字に直しなさい（送りがなが必要なものは送りがなも書く）。`:''}</div>`;
+ if(S.vert){for(let p=0;p<items.length;p+=S.perPage){const chunk=items.slice(p,p+S.perPage);h+=`<div class="kpage" style="height:182mm;page-break-after:always">${p===0?head(withA,ver,items.length,fs)+ins:''}<div class="kcols">${chunk.map((q,i)=>colV(q,p+i,withA,fs)).join('')}</div></div>`}return h}
+ return `<div style="page-break-after:always">${head(withA,ver,items.length,fs)}${ins}${items.map((q,i)=>rowH(q,i,withA,fs)).join('')}</div>`}
+function vList(){const st=cur();
+ $('#main').innerHTML=`<div class="card"><div class="row"><span class="b">リスト</span><select class="inp" id="setSel" style="width:auto">${S.sets.map(s=>`<option value="${s.id}" ${s.id===S.cur?'selected':''}>${esc(s.name)}（${s.items.length}語）</option>`).join('')||'<option>まだありません</option>'}</select><button class="btn sm main" data-act="newSet">＋ 新しいリスト</button>${st?'<button class="btn sm ghost" data-act="renSet">名前を変える</button><button class="btn sm ghost" data-act="delSet">消す</button>':''}${S.sets.length?'':'<button class="btn sm ghost" data-act="sample">サンプル（20語）を入れる</button>'}</div></div>
+ ${st?`<div class="kg2"><div class="card"><h2>貼りつけて追加</h2><p class="small muted">1行に1語：<b>漢字　よみ　例文</b>（タブ・カンマ・空白で区切る）。「試験（しけん）に合格する」や「目標に向かって［努力（どりょく）］する」の形でもOK。例文の中に同じ漢字があると、その部分に傍線を引きます。Excel から2〜3列をそのまま貼りつけられます。</p>
+ <textarea class="inp" id="paste" style="min-height:180px" placeholder="努力	どりょく	目標に向かって努力する。&#10;導く	みちびく	チームを勝利に導く。"></textarea><div class="row" style="margin-top:6px"><button class="btn main" data-act="addW">追加</button></div></div>
+ <div class="card"><h2>${esc(st.name)}（${st.items.length}語）</h2><div class="tblw"><table class="t wl"><tr><th>漢字</th><th>よみ</th><th>例文</th><th>ニガテ</th><th></th></tr>${st.items.map(it=>`<tr><td class="w">${esc(it.w)}</td><td>${esc(it.r)}</td><td class="small">${it.ex?(it.ex.includes(it.w)?esc(it.ex):`<span style="color:#b45309">⚠ 例文に「${esc(it.w)}」がない</span> ${esc(it.ex)}`):'<span class="muted">（語だけ）</span>'}</td><td><button class="btn sm ${it.miss?'main':'ghost'}" data-miss="${it.id}">${it.miss?'✓ '+it.miss:'－'}</button></td><td><button class="btn sm ghost" data-delw="${it.id}">✕</button></td></tr>`).join('')}</table></div>
+ <p class="small muted">テストでまちがえた語は「ニガテ」を押して印をつけておくと、ニガテだけで再テストがつくれます（押すたびに＋1、長押しで0に）。</p>${st.items.some(i=>i.miss)?'<button class="btn sm ghost" data-act="clrMiss">ニガテの印を全部消す</button>':''}</div></div>`:'<div class="card"><p class="muted">「＋新しいリスト」でリストをつくるか、サンプルを入れてください。</p></div>'}`}
+function vMake(){const st=cur();const T=S.test;const nMiss=st?st.items.filter(i=>i.miss).length:0;
+ $('#main').innerHTML=`<div class="card"><div class="row"><span class="b">${st?esc(st.name):'リストがありません'}</span><span>問題数</span><input class="inp" type="number" id="nn" value="${S.n}" min="1" max="100" style="width:64px">
+ <div class="seg">${[['both','読み＋書き'],['yomi','読みだけ'],['kaki','書きだけ']].map(([k,n])=>`<button class="${S.mix===k?'on':''}" data-mix="${k}">${n}</button>`).join('')}</div>${S.mix==='both'?`<span>書きの割合</span><input class="inp" type="number" id="ratio" value="${S.ratio}" min="0" max="100" step="10" style="width:64px">%`:''}</div>
+ <div class="row" style="margin-top:8px"><div class="seg">${[['rand','ランダム'],['seq','リストの順']].map(([k,n])=>`<button class="${S.order===k?'on':''}" data-ord="${k}">${n}</button>`).join('')}</div><div class="seg">${[['kata','書きはカタカナ'],['hira','書きはひらがな']].map(([k,n])=>`<button class="${S.kana===k?'on':''}" data-kana="${k}">${n}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="om" ${S.onlyMiss?'checked':''}> ニガテだけ（${nMiss}語）</label></div>
+ <div class="row" style="margin-top:8px"><div class="seg">${[[1,'縦書き（A4横）'],[0,'横書き（A4縦）']].map(([k,n])=>`<button class="${+S.vert===k?'on':''}" data-vert="${k}">${n}</button>`).join('')}</div>${S.vert?`<span>1ページ</span><input class="inp" type="number" id="pp" value="${S.perPage}" min="4" max="20" style="width:58px"><span>問</span>`:''}<span>文字</span><input class="inp" type="number" id="fs" value="${S.fs}" min="11" max="24" style="width:58px"><span>px</span></div>
+ <div class="row" style="margin-top:8px"><input class="inp" id="ti" value="${esc(S.title)}" style="width:200px;font-weight:800"><input class="inp" id="su" value="${esc(S.sub)}" placeholder="サブタイトル（範囲・日付など）" style="flex:1;min-width:160px"><label class="ck"><input type="checkbox" id="sc" ${S.score?'checked':''}> 点数欄</label><label class="ck"><input type="checkbox" id="ky" ${S.key?'checked':''}> 解答</label><label class="ck"><input type="checkbox" id="ab" ${S.ab?'checked':''}> B版（順番ちがい）</label></div>
+ <div class="row" style="margin-top:10px"><button class="btn main" data-act="make">${T?'つくりなおす':'テストをつくる'}</button>${T?'<button class="btn main" data-act="print">印刷する</button>':''}</div></div>
+ ${T?`<div class="pvw"><div class="sheet" id="sheet" style="background:#fff;width:${S.vert?'1050px':'760px'};padding:24px">${pages(T.items,false,S.ab?'A':'')}</div></div>`:''}`;
+ const sh=$('#sheet');if(sh){const w=$('.pvw').clientWidth-24;const k=Math.min(1,w/sh.offsetWidth);sh.style.transform=`scale(${k})`;$('.pvw').style.height=(sh.offsetHeight*k+24)+'px'}}
+function vPractice(){const st=cur();if(!st||!st.items.length){$('#main').innerHTML='<div class="card"><p class="muted">先にリストをつくってください。</p></div>';return}
+ const L=S.onlyMiss&&st.items.some(i=>i.miss)?st.items.filter(i=>i.miss):st.items;const i=S.fcI%L.length;const it=L[i];const q=item(it,S.fcMode);
+ $('#main').innerHTML=`<div class="card"><div class="row"><div class="seg">${[['kaki','書き'],['yomi','読み']].map(([k,n])=>`<button class="${S.fcMode===k?'on':''}" data-fm="${k}">${n}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="om" ${S.onlyMiss?'checked':''}> ニガテだけ</label><span class="small muted">${i+1} / ${L.length}</span></div></div>
+ <div class="fc" data-act="flip"><div class="p">${esc(q.pre)}<b style="text-decoration:underline;text-underline-offset:6px;color:var(--a)">${esc(q.tgt)}</b>${esc(q.post)}</div>${S.fcShow?`<div class="big" style="margin-top:14px">${esc(q.ans)}</div>`:'<div class="small muted" style="margin-top:14px">頭の中で答えてからタップ</div>'}</div>
+ <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" data-act="fcPrev">← 前</button>${S.fcShow?`<button class="btn" data-act="fcNg" style="background:#fee2e2">✗ まちがえた（ニガテ＋1）</button><button class="btn main" data-act="fcOk">○ できた</button>`:'<button class="btn main" data-act="flip">答えを見る</button>'}<button class="btn ghost" data-act="fcNext">次 →</button></div>`}
+function render(){$('#tabs').innerHTML=[['list','リスト'],['make','テストをつくる'],['prac','画面で練習']].map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');$('#hdrR').innerHTML='';({list:vList,make:vMake,prac:vPractice})[S.tab]()}
+const ACT={async newSet(){const r=await dialogOpen('新しいリスト','<input class="inp w100" name="n" placeholder="例：1学期 漢字テスト①" value="">',[['やめる','ghost','no'],['つくる','main','ok']],d=>d.querySelector('input').focus());if(r.v!=='ok')return;const s={id:uid(),name:r.data.n||'リスト'+(S.sets.length+1),items:[]};S.sets.push(s);S.cur=s.id;S.test=null;save();render()},
+ async renSet(){const st=cur();const r=await dialogOpen('リストの名前',`<input class="inp w100" name="n" value="${esc(st.name)}">`,[['やめる','ghost','no'],['変える','main','ok']]);if(r.v==='ok'&&r.data.n){st.name=r.data.n;save();render()}},
+ async delSet(){const st=cur();if(!await confirmBox(`「${st.name}」を消しますか？`,'消す','warn'))return;S.sets=S.sets.filter(s=>s!==st);S.cur=S.sets[0]?.id||'';S.test=null;save();render()},
+ sample(){const {out}=parseLines(SAMPLE);const s={id:uid(),name:'サンプル（中学の熟語・送りがな）',items:out};S.sets.push(s);S.cur=s.id;save();render()},
+ addW(){const {out,bad}=parseLines($('#paste').value);const st=cur();const have=new Set(st.items.map(i=>i.w+'|'+i.r));const add=out.filter(i=>!have.has(i.w+'|'+i.r));st.items.push(...add);save();render();toast(`${add.length}語 追加しました${bad.length?`。読めなかった行 ${bad.length}行：${bad.slice(0,2).join('／')}`:''}`)},
+ async clrMiss(){if(await confirmBox('ニガテの印を全部消しますか？')){cur().items.forEach(i=>i.miss=0);save();render()}},
+ make(){makeTest()},
+ print(){const T=S.test;let h=pages(T.items,false,S.ab?'A':'');let B=null;if(S.ab){B=shuffle(T.items);h+=pages(B,false,'B')}if(S.key){h+=pages(T.items,true,S.ab?'A':'');if(B)h+=pages(B,true,'B')}printHTML(h,S.vert?'A4 landscape':'A4 portrait','12mm')},
+ flip(){S.fcShow=!S.fcShow;render()},fcNext(){S.fcI++;S.fcShow=false;save();render()},fcPrev(){S.fcI=Math.max(0,S.fcI-1);S.fcShow=false;save();render()},
+ fcOk(){ACT.fcNext()},fcNg(){const st=cur();const L=S.onlyMiss&&st.items.some(i=>i.miss)?st.items.filter(i=>i.miss):st.items;L[S.fcI%L.length].miss++;ACT.fcNext()}};
+let pressT=null;
+document.addEventListener('pointerdown',e=>{const m=e.target.closest('[data-miss]');if(!m)return;pressT=setTimeout(()=>{const it=cur().items.find(i=>i.id===m.dataset.miss);it.miss=0;pressT='done';save();render()},650)});
+document.addEventListener('pointerup',()=>{if(pressT&&pressT!=='done')clearTimeout(pressT)});
+document.addEventListener('click',e=>{const t=e.target;const q=s=>t.closest(s);let el;
+ if(el=q('[data-tab]')){S.tab=el.dataset.tab;save();render();return}
+ if(el=q('[data-miss]')){if(pressT==='done'){pressT=null;return}const it=cur().items.find(i=>i.id===el.dataset.miss);it.miss++;save();render();return}
+ if(el=q('[data-delw]')){const st=cur();st.items=st.items.filter(i=>i.id!==el.dataset.delw);save();render();return}
+ if(el=q('[data-mix]')){S.mix=el.dataset.mix;save();render();return}if(el=q('[data-ord]')){S.order=el.dataset.ord;save();render();return}
+ if(el=q('[data-kana]')){S.kana=el.dataset.kana;if(S.test)makeTest();else{save();render()}return}
+ if(el=q('[data-vert]')){S.vert=el.dataset.vert==='1';save();render();return}
+ if(el=q('[data-fm]')){S.fcMode=el.dataset.fm;S.fcShow=false;save();render();return}
+ if(el=q('[data-act]'))ACT[el.dataset.act]?.()});
+document.addEventListener('change',e=>{const t=e.target;const num=(v,a,b,d)=>Math.max(a,Math.min(b,+v||d));
+ const m={setSel:()=>{S.cur=t.value;S.test=null},nn:()=>S.n=num(t.value,1,100,10),ratio:()=>S.ratio=num(t.value,0,100,50),pp:()=>S.perPage=num(t.value,4,20,10),fs:()=>S.fs=num(t.value,11,24,16),ti:()=>S.title=t.value,su:()=>S.sub=t.value,sc:()=>S.score=t.checked,ky:()=>S.key=t.checked,ab:()=>S.ab=t.checked,om:()=>{S.onlyMiss=t.checked;S.fcI=0}};
+ if(m[t.id]){m[t.id]();save();render()}});
+window.addEventListener('resize',()=>{if(S.tab==='make')render()});
+$('#logo').onclick=()=>{S.tab='list';render()};
+load();render();registerSW();
+
+/* バックアップ（このアプリのデータだけを書き出し・読みこみ） */
+(function(){const ft=document.querySelector('footer');if(!ft||ft.querySelector('.bk-btn'))return;
+const seg=location.pathname.split('/').filter(s=>s&&!/\.html?$/.test(s));const slug=decodeURIComponent(seg[seg.length-1]||'app');
+const mine=k=>k===slug||k.startsWith(slug+'.')||k.startsWith(slug+'-')||k.startsWith(slug+'_');
+const b=document.createElement('button');b.className='btn sm ghost bk-btn';b.textContent='💾 バックアップ';b.style.marginLeft='6px';ft.appendChild(b);
+b.onclick=async()=>{const keys=Object.keys(localStorage).filter(mine);const r=await dialogOpen('バックアップ',`<p>この端末に保存されている「${esc(document.title.split('｜')[0])}」のデータを、ファイルに書き出したり、書き出したファイルからもどしたりできます。</p><p class="small muted">いま保存されているデータ：${keys.length}件。写真など一部のアプリの画像は入りません。</p>`,[['とじる','ghost',0],['ファイルからもどす','',2],['書き出す','main',1]]);
+ if(r.v===1){const data={};keys.forEach(k=>data[k]=localStorage.getItem(k));const d=new Date();download(`${slug}_バックアップ_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`,JSON.stringify({app:slug,at:d.toISOString(),data}))}
+ if(r.v===2){const f=await pickFile('.json,application/json');if(!f)return;let o;try{o=JSON.parse(f.text)}catch(e){toast('読みこめないファイルです');return}if(!o||!o.data||(o.app&&o.app!==slug)){toast('このアプリのバックアップではありません');return}if(!await confirmBox('いまのデータをバックアップの内容に置きかえます。よろしいですか？','もどす'))return;Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(mine(k))localStorage.setItem(k,v)});location.reload()}}})();
+</script>
+<script>/*ZM ぞえもんのマーク*/(function(){if(document.querySelector('.zm-badge,.zm-foot'))return;const I='data:image/webp;base64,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';const st=document.createElement('style');st.textContent='.zm-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;color:#57534e;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}.zm-badge img{width:28px;height:28px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-foot{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#78716c}.zm-foot img{width:22px;height:22px;border-radius:50%;border:1px solid #d6d3d1;display:block}@media print{.zm-badge,.zm-foot{display:none!important}}';document.head.appendChild(st);const h=document.querySelector('header.top');if(h){const b=document.createElement('span');b.className='zm-badge';b.title='ぞえもんの先生アプリ';b.innerHTML='<img src="'+I+'" alt="ぞえもん">ぞえもん';h.appendChild(b)}const f=document.querySelector('footer');if(f){const d=document.createElement('div');d.className='zm-foot';d.innerHTML='<img src="'+I+'" alt=""><span>ぞえもんの先生アプリ　© 2026 zoemon-lab</span>';f.appendChild(d)}})();/*/ZM*/</script>
+</body>
+</html>
